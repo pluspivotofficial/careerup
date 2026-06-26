@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>キャリアアップ計画書 作成ツール｜入力してPDF出力</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root{
+    --navy:#1F3864; --navy-soft:#2d4a7c; --ink:#1a1f2b; --paper:#eef0f4;
+    --card:#fff; --line:#e3ddd1; --line-strong:#cfc7b6; --amber:#C8552E;
+    --amber-soft:#f3e2d8; --sage:#5a7a63; --gray:#6c6a64; --gold:#b8943f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans JP",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+
+  header.top{background:var(--navy);color:#fff;padding:24px 0;border-bottom:3px solid var(--gold)}
+  header.top .wrap{max-width:1320px;margin:0 auto;padding:0 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  header.top .eyebrow{font-size:.7rem;letter-spacing:.2em;color:#a9bbd9;font-weight:700;margin:0 0 5px}
+  header.top h1{font-family:"Noto Serif JP",serif;font-weight:700;font-size:clamp(1.15rem,3vw,1.5rem);margin:0;line-height:1.3}
+  .topbtns{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{font-family:inherit;font-weight:700;font-size:.88rem;border:none;border-radius:9px;padding:11px 18px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+  .btn-pdf{background:var(--gold);color:#1a1f2b}
+  .btn-pdf:hover{background:#caa552}
+  .btn-print{background:rgba(255,255,255,.14);color:#fff}
+  .btn-print:hover{background:rgba(255,255,255,.24)}
+
+  .layout{max-width:1320px;margin:0 auto;padding:24px 22px 60px;display:grid;grid-template-columns:minmax(360px,440px) 1fr;gap:26px;align-items:start}
+
+  /* form */
+  .form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 22px 22px;box-shadow:0 6px 22px rgba(31,56,100,.07)}
+  .fsec{border-bottom:1px solid var(--line);padding:18px 0}
+  .fsec:last-child{border-bottom:none}
+  .fsec > h2{font-family:"Noto Serif JP",serif;font-size:.98rem;font-weight:600;color:var(--navy);margin:0 0 14px;display:flex;align-items:center;gap:9px}
+  .fsec > h2 b{background:var(--navy);color:#fff;width:23px;height:23px;border-radius:6px;display:grid;place-items:center;font-size:.78rem;font-weight:700}
+  label.field{display:block;margin:0 0 13px}
+  label.field:last-child{margin-bottom:0}
+  label.field > span{display:block;font-size:.8rem;font-weight:500;color:#4a4f5c;margin:0 0 5px}
+  label.field > span em{color:var(--amber);font-style:normal;font-weight:700;font-size:.72rem;margin-left:5px}
+  .hint{font-size:.72rem;color:var(--gray);font-weight:400;margin-left:6px}
+  input[type=text],input[type=date],input[type=tel],textarea,select{
+    width:100%;font-family:inherit;font-size:.9rem;color:var(--ink);
+    border:1.5px solid var(--line-strong);border-radius:8px;padding:9px 11px;background:#fcfbf8;transition:.15s;
+  }
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(31,56,100,.09)}
+  textarea{resize:vertical;min-height:72px;line-height:1.6}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .ckgroup{display:flex;flex-direction:column;gap:8px;background:#faf8f3;border:1px solid var(--line);border-radius:9px;padding:11px 13px}
+  .ckgroup .ck{display:flex;align-items:center;gap:9px;font-size:.86rem;cursor:pointer}
+  .ckgroup .ck input{width:18px;height:18px;accent-color:var(--navy);cursor:pointer}
+  .ckgroup .sub{margin:4px 0 0 26px;display:flex;flex-wrap:wrap;gap:6px 14px}
+  .ckgroup .sub .ck{font-size:.8rem;color:var(--gray)}
+  .exbtn{background:none;border:1px dashed var(--line-strong);color:var(--navy);font-family:inherit;font-size:.74rem;font-weight:700;border-radius:7px;padding:5px 10px;cursor:pointer;margin:6px 0 0}
+  .exbtn:hover{background:#f3f1ea;border-color:var(--navy)}
+  .warn{font-size:.75rem;color:var(--amber);font-weight:700;margin:6px 0 0;display:none}
+  .warn.show{display:block}
+
+  /* preview */
+  .previewcol{position:sticky;top:22px}
+  .preview-meta{font-size:.78rem;color:var(--gray);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .preview-meta .dot{width:7px;height:7px;border-radius:50%;background:var(--sage)}
+  .sheetscroll{background:#d8dae1;border-radius:12px;padding:22px;max-height:calc(100vh - 130px);overflow:auto}
+
+  /* A4 sheet — styled like official 様式 */
+  #sheet{background:#fff;width:210mm;min-height:297mm;margin:0 auto;padding:18mm 16mm;color:#111;font-family:"Noto Serif JP",serif;font-size:10.2pt;line-height:1.75;box-shadow:0 4px 18px rgba(0,0,0,.18);transform-origin:top center}
+  #sheet .formno{text-align:right;font-size:8.5pt;color:#333;margin:0 0 2mm}
+  #sheet .doctitle{text-align:center;font-size:15pt;font-weight:700;letter-spacing:.4em;margin:2mm 0 6mm;padding-bottom:3mm;border-bottom:2px solid #111}
+  #sheet .topline{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 6mm}
+  #sheet .addressee{font-size:11pt;font-weight:600}
+  #sheet .submitdate{font-size:9.5pt}
+  #sheet .applicant{text-align:right;margin:0 0 7mm;line-height:1.9}
+  #sheet .applicant .ln{display:block}
+  #sheet .applicant .lbl{display:inline-block;font-size:8.5pt;color:#555;min-width:0;margin-right:6px}
+  #sheet .applicant .val{font-weight:600;border-bottom:1px solid #999;padding:0 6px;min-width:120px;display:inline-block}
+  #sheet table{width:100%;border-collapse:collapse;margin:0 0 5mm}
+  #sheet th,#sheet td{border:1px solid #333;padding:2.4mm 3mm;font-size:9.6pt;vertical-align:top;text-align:left}
+  #sheet th{background:#eef0f4;font-weight:600;width:38mm;white-space:nowrap}
+  #sheet .sech{font-size:11pt;font-weight:700;margin:6mm 0 2.5mm;padding-left:2.5mm;border-left:4px solid var(--navy)}
+  #sheet .num{display:inline-block;width:6mm}
+  #sheet .ph{color:#aaa}
+  #sheet .courseline{font-size:9.6pt}
+  #sheet .courseline .chk{font-weight:700}
+  #sheet .sign{margin-top:8mm;text-align:right;font-size:9.5pt;line-height:2.1}
+  #sheet .note{margin-top:6mm;font-size:8pt;color:#666;border-top:1px solid #ccc;padding-top:2mm;line-height:1.6}
+  #sheet .multiline{white-space:pre-wrap}
+
+  .disclaimer{max-width:1320px;margin:0 auto;padding:0 22px 40px}
+  .disclaimer .inner{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:16px 20px;font-size:.8rem;color:#5a5346;line-height:1.7}
+  .disclaimer b{color:var(--navy)}
+
+  @media(max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .previewcol{position:static}
+    .sheetscroll{max-height:none}
+    #sheet{width:794px;padding:48px 44px}
+  }
+  /* print */
+  @media print{
+    body{background:#fff}
+    header.top,.form,.disclaimer,.preview-meta,.topbtns{display:none!important}
+    .layout{display:block;padding:0;max-width:none}
+    .sheetscroll{background:none;padding:0;max-height:none;overflow:visible}
+    #sheet{box-shadow:none;width:auto;min-height:auto;margin:0;padding:14mm 14mm}
+    @page{size:A4;margin:0}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">キャリアアップ助成金 ／ 様式第1号（全コース共通）ベース</p>
+      <h1>キャリアアップ計画書 作成ツール</h1>
+    </div>
+    <div class="topbtns">
+      <button class="btn btn-print" onclick="window.print()">印刷 / PDF保存</button>
+      <button class="btn btn-pdf" id="dlBtn" onclick="downloadPDF()">PDFをダウンロード</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ============ FORM ============ -->
+  <div class="form" id="form">
+
+    <div class="fsec">
+      <h2><b>1</b>提出先・申請者</h2>
+      <div class="row2">
+        <label class="field"><span>提出日</span><input type="date" id="submitDate"></label>
+        <label class="field"><span>管轄労働局（都道府県）<em>必須</em></span><input type="text" id="bureau" placeholder="例：神奈川" value=""></label>
+      </div>
+      <label class="field"><span>事業所名 <em>必須</em></span><input type="text" id="office" placeholder="例：株式会社〇〇 / 〇〇介護センター"></label>
+      <label class="field"><span>事業主氏名（代表者）<em>必須</em></span><input type="text" id="rep" placeholder="例：代表取締役 山田 太郎"></label>
+      <label class="field"><span>事業所所在地</span><input type="text" id="addr" placeholder="例：神奈川県横浜市〇〇区1-2-3"></label>
+      <div class="row2">
+        <label class="field"><span>電話番号</span><input type="tel" id="tel" placeholder="045-000-0000"></label>
+        <label class="field"><span>雇用保険適用事業所番号</span><input type="text" id="hoken" placeholder="0000-000000-0"></label>
+      </div>
+      <label class="field"><span>労働保険番号</span><input type="text" id="rohoken" placeholder="00000-000000-000"></label>
+    </div>
+
+    <div class="fsec">
+      <h2><b>2</b>キャリアアップ管理者</h2>
+      <div class="row2">
+        <label class="field"><span>氏名 <em>必須</em></span><input type="text" id="mgrName" placeholder="例：佐藤 花子"></label>
+        <label class="field"><span>役職</span><input type="text" id="mgrTitle" placeholder="例：人事課長"></label>
+      </div>
+      <label class="field"><span>職務内容</span><input type="text" id="mgrDuty" value="対象労働者のキャリアアップに関する取組の管理・推進"></label>
+    </div>
+
+    <div class="fsec">
+      <h2><b>3</b>労働者代表の意見聴取</h2>
+      <div class="row2">
+        <label class="field"><span>労働者代表者氏名</span><input type="text" id="empRep" placeholder="例：鈴木 一郎"></label>
+        <label class="field"><span>意見を聞いた日</span><input type="date" id="hearDate"></label>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <h2><b>4</b>計画期間</h2>
+      <div class="row2">
+        <label class="field"><span>開始日 <em>必須</em></span><input type="date" id="startDate"></label>
+        <label class="field"><span>終了日 <em>必須</em></span><input type="date" id="endDate"></label>
+      </div>
+      <p class="warn" id="periodWarn">⚠ 計画期間は「3年以上5年以内」で設定してください。</p>
+    </div>
+
+    <div class="fsec">
+      <h2><b>5</b>講じる措置（コース）</h2>
+      <div class="ckgroup">
+        <label class="ck"><input type="checkbox" class="course" value="正社員化コース" checked> 正社員化コース</label>
+        <div class="sub">
+          <label class="ck"><input type="checkbox" class="seishain" value="正規雇用等" checked> 正規雇用等</label>
+          <label class="ck"><input type="checkbox" class="seishain" value="勤務地限定正社員"> 勤務地限定正社員</label>
+          <label class="ck"><input type="checkbox" class="seishain" value="職務限定正社員"> 職務限定正社員</label>
+          <label class="ck"><input type="checkbox" class="seishain" value="短時間正社員"> 短時間正社員</label>
+        </div>
+        <label class="ck"><input type="checkbox" class="course" value="賃金規定等改定コース"> 賃金規定等改定コース</label>
+        <label class="ck"><input type="checkbox" class="course" value="賃金規定等共通化コース"> 賃金規定等共通化コース</label>
+        <label class="ck"><input type="checkbox" class="course" value="賞与・退職金制度導入コース"> 賞与・退職金制度導入コース</label>
+        <label class="ck"><input type="checkbox" class="course" value="短時間労働者労働時間延長支援コース"> 短時間労働者労働時間延長支援コース</label>
+      </div>
+      <label class="field" style="margin-top:12px"><span>実施予定時期</span><input type="text" id="execTime" placeholder="例：令和8年10月頃 実施予定"></label>
+    </div>
+
+    <div class="fsec">
+      <h2><b>6</b>計画内容</h2>
+
+      <label class="field">
+        <span>③ 対象者 <span class="hint">雇用形態・部署などを記載（個人名は不要）</span></span>
+        <textarea id="target"></textarea>
+        <button class="exbtn" onclick="fillEx('target')">介護施設向けの記入例を入れる</button>
+      </label>
+
+      <label class="field">
+        <span>④ 目標 <span class="hint">具体的な人数・到達状態を明記</span></span>
+        <textarea id="goal"></textarea>
+        <button class="exbtn" onclick="fillEx('goal')">記入例を入れる</button>
+      </label>
+
+      <label class="field">
+        <span>⑤ 目標を達成するために講じる措置</span>
+        <textarea id="measure"></textarea>
+        <button class="exbtn" onclick="fillEx('measure')">記入例を入れる</button>
+      </label>
+
+      <label class="field">
+        <span>⑥ キャリアアップ計画全体の流れ</span>
+        <textarea id="flow"></textarea>
+        <button class="exbtn" onclick="fillEx('flow')">記入例を入れる</button>
+      </label>
+    </div>
+
+  </div>
+
+  <!-- ============ PREVIEW ============ -->
+  <div class="previewcol">
+    <p class="preview-meta"><span class="dot"></span>入力するとプレビューが自動更新されます。右上のボタンでPDF化できます。</p>
+    <div class="sheetscroll">
+      <div id="sheet">
+        <p class="formno">（様式第1号（計画（全コース共通）） ※令和8年度様式を要確認）</p>
+        <p class="doctitle">キャリアアップ計画書</p>
+
+        <div class="topline">
+          <div class="addressee"><span id="pBureau" class="ph">〇〇</span>労働局長　殿</div>
+          <div class="submitdate" id="pSubmit"><span class="ph">令和　年　月　日</span></div>
+        </div>
+
+        <div class="applicant">
+          <span class="ln"><span class="lbl">事業所名</span><span class="val" id="pOffice">&nbsp;</span></span>
+          <span class="ln"><span class="lbl">事業主</span><span class="val" id="pRep">&nbsp;</span></span>
+        </div>
+
+        <table>
+          <tr><th>事業所所在地</th><td id="pAddr">&nbsp;</td></tr>
+          <tr><th>電話番号</th><td id="pTel">&nbsp;</td></tr>
+          <tr><th>雇用保険適用<br>事業所番号</th><td id="pHoken">&nbsp;</td></tr>
+          <tr><th>労働保険番号</th><td id="pRohoken">&nbsp;</td></tr>
+          <tr><th>キャリアアップ<br>管理者</th><td id="pMgr">&nbsp;</td></tr>
+        </table>
+
+        <table>
+          <tr><th>① 計画期間</th><td id="pPeriod">&nbsp;</td></tr>
+          <tr><th>② 計画期間中に<br>講じる措置</th><td id="pCourse">&nbsp;</td></tr>
+          <tr><th>③ 対象者</th><td class="multiline" id="pTarget">&nbsp;</td></tr>
+          <tr><th>④ 目標</th><td class="multiline" id="pGoal">&nbsp;</td></tr>
+          <tr><th>⑤ 目標を達成する<br>ために講じる措置</th><td class="multiline" id="pMeasure">&nbsp;</td></tr>
+          <tr><th>⑥ 計画全体の流れ</th><td class="multiline" id="pFlow">&nbsp;</td></tr>
+        </table>
+
+        <div class="sign">
+          上記について、労働者の過半数を代表する者の意見を聴いた。<br>
+          意見聴取日：<span id="pHear" class="ph">令和　年　月　日</span><br>
+          労働者代表者　<span id="pEmpRep">　　　　　　　</span>
+        </div>
+
+        <p class="note">
+          ※本書類はキャリアアップ助成金の様式第1号（全コース共通）の項目に基づき作成した下書きです。提出にあたっては、厚生労働省の最新の公式様式（Word/PDF）および「キャリアアップ助成金のご案内（令和8年度版）」を必ずご確認ください。電子申請（雇用関係助成金ポータル＋GビズID）では一部記載を省略できる場合があります。
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="disclaimer">
+  <div class="inner">
+    <b>ご利用にあたって：</b> このツールは公式様式の<b>項目に沿った下書き作成</b>を補助するものです。生成したPDFがそのまま受理されることを保証するものではありません。実際の提出は、必ず厚生労働省サイトの<b>最新の公式様式</b>に転記し、管轄労働局・ハローワークの案内に従ってください。計画書は<b>コース実施日の前日まで</b>に提出が必要です（2025年度以降は認定不要・提出のみ）。記載内容は就業規則や実際の措置と齟齬がないようにしてください。
+  </div>
+</div>
+
+<script>
+/* ---------- 西暦→和暦 ---------- */
+function wareki(v){
+  if(!v) return "";
+  const d=new Date(v); if(isNaN(d)) return "";
+  const y=d.getFullYear(), m=d.getMonth()+1, day=d.getDate();
+  let era,ey;
+  if(y>=2019){era="令和";ey=y-2018;}
+  else if(y>=1989){era="平成";ey=y-1988;}
+  else {era="昭和";ey=y-1925;}
+  return `${era}${ey===1?"元":ey}年${m}月${day}日`;
+}
+
+/* ---------- 記入例（介護施設・正社員化コース想定） ---------- */
+const EXAMPLES = {
+  target:"当事業所において介護業務に従事する有期雇用労働者及びパートタイム労働者のうち、雇用して6か月以上経過した者。",
+  goal:"対象者のうち2名程度に対して、正規雇用労働者への転換を図る。",
+  measure:"就業規則に正規雇用労働者への転換制度を整備し、対象者へ制度内容を周知のうえ、面接及び勤務評価等の選考を経て正規雇用への転換を判断する。",
+  flow:"正規雇用労働者への転換制度を就業規則に整備し、対象者の範囲・要件・選考方法を社内に周知する。希望する有期雇用労働者・パートタイム労働者を募集し、面接や勤務評価等により適性を確認したうえで正規雇用労働者へ転換する。転換後は6か月以上継続して雇用し、処遇改善の状況を確認する。"
+};
+function fillEx(id){
+  document.getElementById(id).value = EXAMPLES[id];
+  sync();
+}
+
+/* ---------- バインド ---------- */
+const $=id=>document.getElementById(id);
+function setText(id,val,placeholder){
+  const el=$(id);
+  if(val){ el.textContent=val; el.classList.remove("ph"); }
+  else { el.innerHTML=placeholder||"&nbsp;"; if(placeholder) el.classList.add("ph"); }
+}
+
+function sync(){
+  // 提出先・申請者
+  setText("pBureau", $("bureau").value, "〇〇");
+  $("pBureau").className = $("bureau").value ? "" : "ph";
+  setText("pSubmit", wareki($("submitDate").value), "令和　年　月　日");
+  setText("pOffice", $("office").value);
+  setText("pRep", $("rep").value);
+  setText("pAddr", $("addr").value);
+  setText("pTel", $("tel").value);
+  setText("pHoken", $("hoken").value);
+  setText("pRohoken", $("rohoken").value);
+
+  // 管理者
+  const mgr=[$("mgrName").value, $("mgrTitle").value?`（${$("mgrTitle").value}）`:"", $("mgrDuty").value?`／ ${$("mgrDuty").value}`:""].filter(Boolean).join(" ");
+  setText("pMgr", mgr.trim());
+
+  // 計画期間
+  const s=wareki($("startDate").value), e=wareki($("endDate").value);
+  setText("pPeriod", (s||e)?`${s||"　　　　"}　～　${e||"　　　　"}`:"");
+  checkPeriod();
+
+  // コース
+  const courses=[...document.querySelectorAll(".course:checked")].map(c=>c.value);
+  let courseHtml="";
+  if(courses.length){
+    courseHtml = courses.map(c=>{
+      if(c==="正社員化コース"){
+        const sub=[...document.querySelectorAll(".seishain:checked")].map(x=>x.value).join("・");
+        return `◉ 正社員化コース${sub?`［${sub}］`:""}`;
+      }
+      return `◉ ${c}`;
+    }).join("<br>");
+    if($("execTime").value) courseHtml += `<br><span style="font-size:9pt;color:#444">（${$("execTime").value}）</span>`;
+  }
+  const pc=$("pCourse");
+  if(courseHtml){ pc.innerHTML=courseHtml; pc.classList.remove("ph"); }
+  else { pc.innerHTML="&nbsp;"; }
+
+  // 計画内容
+  setText("pTarget", $("target").value);
+  setText("pGoal", $("goal").value);
+  setText("pMeasure", $("measure").value);
+  setText("pFlow", $("flow").value);
+
+  // 意見聴取
+  setText("pHear", wareki($("hearDate").value), "令和　年　月　日");
+  $("pHear").className = $("hearDate").value ? "" : "ph";
+  setText("pEmpRep", $("empRep").value, "　　　　　　　");
+}
+
+function checkPeriod(){
+  const s=$("startDate").value, e=$("endDate").value;
+  const w=$("periodWarn");
+  if(s&&e){
+    const sd=new Date(s), ed=new Date(e);
+    const years=(ed-sd)/(1000*60*60*24*365.25);
+    w.classList.toggle("show", !(years>=2.9 && years<=5.05));
+  } else { w.classList.remove("show"); }
+}
+
+document.querySelectorAll("input,textarea,select").forEach(el=>{
+  el.addEventListener("input",sync);
+  el.addEventListener("change",sync);
+});
+
+/* 既定値：提出日＝今日 */
+(function init(){
+  const t=new Date().toISOString().slice(0,10);
+  $("submitDate").value=t;
+  sync();
+})();
+
+/* ---------- PDF ダウンロード ---------- */
+function downloadPDF(){
+  const btn=$("dlBtn");
+  const old=btn.textContent; btn.textContent="生成中…"; btn.disabled=true;
+  const sheet=$("sheet");
+  const name=($("office").value||"キャリアアップ計画書").replace(/[\\/:*?"<>|]/g,"_");
+  const opt={
+    margin:0,
+    filename:`キャリアアップ計画書_${name}.pdf`,
+    image:{type:"jpeg",quality:0.98},
+    html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},
+    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
+    pagebreak:{mode:["css","legacy"]}
+  };
+  html2pdf().set(opt).from(sheet).save().then(()=>{
+    btn.textContent=old; btn.disabled=false;
+  }).catch(()=>{
+    btn.textContent=old; btn.disabled=false;
+    alert("PDF生成に失敗しました。お手数ですが「印刷 / PDF保存」をご利用ください。");
+  });
+}
+</script>
+</body>
+</html>
